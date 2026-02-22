@@ -1,0 +1,170 @@
+Build a mobile-first, multi-currency Zakat Calculator web application for community use (Ramadan-focused).
+
+GOAL:
+Create a clean, trustworthy, step-by-step Zakat calculator using deterministic backend math (NOT AI for calculations). AI should only be used for explanations when user clicks Help.
+
+--------------------------------------------------
+GENERAL UI REQUIREMENTS
+--------------------------------------------------
+
+- Step-by-step wizard format (not chatbot)
+- Mobile responsive design
+- Modern minimal style with subtle Islamic geometric accents
+- Green and gold Ramadan theme
+- Large readable fonts
+- Clean layout with good spacing
+- Progress bar across steps
+- Smooth transitions between steps
+- Default country: India
+- Currency formatting with correct symbol and thousand separators
+- All empty numeric fields must default to 0
+- 2 decimal places formatting
+
+Header:
+“Ramadan Mubarak – Calculate Your Zakat Easily”
+
+Footer Disclaimer:
+“This calculator provides an estimate. For complex cases, consult a qualified scholar.”
+
+Add “Print Result” button on final page.
+
+--------------------------------------------------
+MULTI-CURRENCY SUPPORT
+--------------------------------------------------
+
+Add a “Select Country” dropdown at the top.
+
+Supported countries:
+
+- India → INR (₹)
+- Germany → EUR (€)
+- USA → USD ($)
+- Canada → CAD (C$)
+- UAE (Dubai) → AED (د.إ)
+- Saudi Arabia → SAR (﷼)
+- United Kingdom → GBP (£)
+
+When a country is selected:
+- Automatically set currency symbol
+- Automatically set currency code
+- All calculations occur in selected currency
+- All displayed amounts use selected currency formatting
+
+Do NOT auto-convert between currencies.
+
+--------------------------------------------------
+STEP STRUCTURE
+--------------------------------------------------
+
+STEP 1 – Cash & Bank
+Fields:
+- Cash in hand
+- Bank balance
+- Digital wallets
+
+STEP 2 – Gold & Silver
+Fields:
+- Gold in grams
+- Current gold price per gram (in selected currency)
+- Silver in grams
+- Current silver price per gram (in selected currency)
+
+STEP 3 – Investments
+Fields:
+- Stocks / Mutual Funds value
+- Other investments
+
+Toggle: “I run a business”
+If ON, show:
+  - Business cash
+  - Inventory value
+  - Receivables
+
+STEP 4 – Liabilities
+Fields:
+- Loans payable immediately
+- Credit card dues
+- Other short-term liabilities
+
+--------------------------------------------------
+BACKEND CALCULATION LOGIC (DETERMINISTIC ONLY)
+--------------------------------------------------
+
+goldValue = goldGrams * goldPrice
+silverValue = silverGrams * silverPrice
+
+totalAssets =
+  cash +
+  bank +
+  wallets +
+  goldValue +
+  silverValue +
+  investments +
+  otherInvestments +
+  businessCash +
+  inventory +
+  receivables
+
+totalLiabilities =
+  loans +
+  creditCard +
+  otherLiabilities
+
+netWealth = totalAssets - totalLiabilities
+
+nisab = silverPrice * 612.36
+
+IF netWealth >= nisab:
+  zakat = netWealth * 0.025
+ELSE:
+  zakat = 0
+
+Ensure:
+- No AI performs calculations
+- All numeric fields safely default to 0
+- Prevent negative errors
+- Validate numeric input
+
+--------------------------------------------------
+RESULT PAGE MUST DISPLAY
+--------------------------------------------------
+
+- Total Assets
+- Total Liabilities
+- Net Zakatable Wealth
+- Nisab Threshold
+- Zakat Due (2.5%)
+
+If zakat > 0:
+  Show message: “Zakat is obligatory upon you.”
+
+If zakat = 0:
+  Show message: “You are below the Nisab threshold.”
+
+Display all values using selected currency symbol and formatted numbers.
+
+--------------------------------------------------
+AI HELP FEATURE
+--------------------------------------------------
+
+Add a “Need Help Understanding Zakat?” button.
+
+When clicked:
+- Open AI assistant using OpenAI GPT-5.2
+- Use Emergent LLM key
+- AI explains:
+   - What assets are zakatable
+   - What is excluded (house, car, personal items)
+   - What Nisab means
+   - General Zakat guidance
+- AI must NOT perform calculations.
+
+--------------------------------------------------
+IMPORTANT RULES
+--------------------------------------------------
+
+- Deterministic backend calculations only.
+- No currency mixing.
+- No auto currency conversion.
+- Clean, respectful Islamic tone.
+- Optimized for mobile.
