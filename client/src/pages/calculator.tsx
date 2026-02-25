@@ -187,7 +187,7 @@ export default function CalculatorPage() {
     </div>
   );
 
-  if (currentStep === STEPS.length + 1 && result) {
+  if (result) {
     return (
       <Layout currency={currency} setCurrency={setCurrency}>
         <motion.div
@@ -560,9 +560,15 @@ export default function CalculatorPage() {
 
                       </div>
                     )}
+                  </motion.div>
+                </AnimatePresence>
             </form>
           </CardContent>
         </Card>
+
+        <footer className="mt-12 text-center text-sm text-muted-foreground pb-8 font-medium">
+          Developed by CETIK (Center to Enlighten True Islamic Knowledge)
+        </footer>
       </div>
     </Layout>
   );
