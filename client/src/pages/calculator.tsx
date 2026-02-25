@@ -99,8 +99,7 @@ export default function CalculatorPage() {
   } = form;
   const isBusinessOwner = watch("isBusinessOwner");
 
-  const handleNext = async () => {
-    // Basic validation trigger for current step could go here
+  const handleNext = () => {
     if (currentStep < STEPS.length) {
       setCurrentStep((curr) => curr + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -115,15 +114,11 @@ export default function CalculatorPage() {
   };
 
   const onSubmit = async (data: FormData) => {
-    console.log("FORM SUBMITTED");
-    // If not on last step (Liabilities), just go to next step
     if (currentStep < STEPS.length) {
-      setCurrentStep((prev) => prev + 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      handleNext();
       return;
     }
 
-    // Only calculate AFTER liabilities step
     try {
       const requestData = { ...data, currency };
       const response = await calculateMutation.mutateAsync(requestData);
@@ -141,7 +136,6 @@ export default function CalculatorPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Helper to render input field
   const NumberInput = ({
     name,
     label,
@@ -172,10 +166,7 @@ export default function CalculatorPage() {
           min="0"
           step="any"
           className={`h-12 text-lg transition-all focus:ring-secondary ${adornment ? "pl-8" : ""}`}
-          onFocus={(e) => {
-            // Auto-select text on focus so user doesn't have to delete the '0' manually
-            e.target.select();
-          }}
+          onFocus={(e) => e.target.select()}
           {...register(name)}
         />
       </div>
@@ -270,6 +261,7 @@ export default function CalculatorPage() {
               variant="outline"
               onClick={handleReset}
               className="h-14 px-8 text-lg"
+              data-testid="button-recalculate"
             >
               Recalculate
             </Button>
@@ -277,6 +269,7 @@ export default function CalculatorPage() {
               size="lg"
               onClick={() => window.print()}
               className="h-14 px-8 text-lg bg-secondary text-secondary-foreground hover:bg-secondary/90"
+              data-testid="button-print"
             >
               <Printer className="w-5 h-5 mr-2" />
               Print Result
@@ -287,9 +280,7 @@ export default function CalculatorPage() {
     );
   }
 
-  // Get current currency symbol for adornments
-  const symbol =
-    CURRENCIES.find((c) => c.code === currency)?.symbol || currency;
+  const symbol = CURRENCIES.find((c) => c.code === currency)?.symbol || currency;
 
   return (
     <Layout currency={currency} setCurrency={setCurrency}>
@@ -304,7 +295,6 @@ export default function CalculatorPage() {
           </p>
         </div>
 
-        {/* Progress Bar */}
         <div className="mb-12">
           <div className="flex justify-between mb-4">
             {STEPS.map((step) => {
@@ -324,27 +314,16 @@ export default function CalculatorPage() {
                   >
                     <Icon className="w-5 h-5" />
                   </div>
-                  <span
-                    className={`text-xs font-medium hidden sm:block ${isActive ? "text-foreground" : "text-muted-foreground"}`}
-                  >
+                  <span className={`text-xs font-medium hidden sm:block ${isActive ? "text-foreground" : "text-muted-foreground"}`}>
                     {step.title}
                   </span>
                 </div>
               );
             })}
           </div>
-          <Progress
-            value={(currentStep / STEPS.length) * 100}
-            className="h-2 bg-muted"
-          >
-            <div
-              className="h-full bg-secondary transition-all duration-500 ease-in-out"
-              style={{ width: `${(currentStep / STEPS.length) * 100}%` }}
-            />
-          </Progress>
+          <Progress value={(currentStep / STEPS.length) * 100} className="h-2 bg-muted" />
         </div>
 
-        {/* Form Container */}
         <Card className="glass-card shadow-lg border-primary/10">
           <CardContent className="p-6 sm:p-8">
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -356,7 +335,6 @@ export default function CalculatorPage() {
                   exit={{ x: -20, opacity: 0 }}
                   transition={{ duration: 0.3 }}
                 >
-                  {/* STEP 1: CASH & BANK */}
                   {currentStep === 1 && (
                     <div className="space-y-6">
                       <div className="border-b pb-4 mb-6">
@@ -368,30 +346,19 @@ export default function CalculatorPage() {
                           Include all liquid cash and money in bank accounts.
                         </p>
                       </div>
-
                       <div className="grid gap-6 sm:grid-cols-2">
-                        <NumberInput
-                          name="cash"
-                          label="Cash in Hand"
-                          adornment={symbol}
-                        />
-                        <NumberInput
-                          name="bank"
-                          label="Bank Balance"
-                          adornment={symbol}
-                          description="Savings and checking accounts"
-                        />
-                        <NumberInput
-                          name="wallets"
-                          label="Digital Wallets"
-                          adornment={symbol}
-                          description="PayPal, Apple Pay, etc."
-                        />
+                        <NumberInput name="cash" label="Cash in Hand" adornment={symbol} />
+                        <NumberInput name="bank" label="Bank Balance" adornment={symbol} description="Savings and checking accounts" />
+                        <NumberInput name="wallets" label="Digital Wallets" adornment={symbol} description="PayPal, Apple Pay, etc." />
+                      </div>
+                      <div className="flex justify-end mt-8">
+                        <Button type="button" onClick={handleNext} size="lg" data-testid="button-next-1">
+                          Continue <ArrowRight className="ml-2 w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
                   )}
 
-                  {/* STEP 2: GOLD & SILVER */}
                   {currentStep === 2 && (
                     <div className="space-y-6">
                       <div className="border-b pb-4 mb-6">
@@ -403,52 +370,33 @@ export default function CalculatorPage() {
                           Enter the weight and current market price per gram.
                         </p>
                       </div>
-
                       <div className="grid gap-8">
                         <div className="p-5 rounded-xl bg-muted/30 border border-muted space-y-6">
-                          <h4 className="font-semibold text-lg text-foreground">
-                            Gold Assets
-                          </h4>
+                          <h4 className="font-semibold text-lg text-foreground">Gold Assets</h4>
                           <div className="grid gap-6 sm:grid-cols-2">
-                            <NumberInput
-                              name="goldGrams"
-                              label="Gold Weight"
-                              adornment="g"
-                              description="Total grams owned"
-                            />
-                            <NumberInput
-                              name="goldPrice"
-                              label="Gold Price / Gram"
-                              adornment={symbol}
-                              description={`Current price in ${currency}`}
-                            />
+                            <NumberInput name="goldGrams" label="Gold Weight" adornment="g" description="Total grams owned" />
+                            <NumberInput name="goldPrice" label="Gold Price / Gram" adornment={symbol} description={`Current price in ${currency}`} />
                           </div>
                         </div>
-
                         <div className="p-5 rounded-xl bg-muted/30 border border-muted space-y-6">
-                          <h4 className="font-semibold text-lg text-foreground">
-                            Silver Assets
-                          </h4>
+                          <h4 className="font-semibold text-lg text-foreground">Silver Assets</h4>
                           <div className="grid gap-6 sm:grid-cols-2">
-                            <NumberInput
-                              name="silverGrams"
-                              label="Silver Weight"
-                              adornment="g"
-                              description="Total grams owned"
-                            />
-                            <NumberInput
-                              name="silverPrice"
-                              label="Silver Price / Gram"
-                              adornment={symbol}
-                              description={`Current price in ${currency}`}
-                            />
+                            <NumberInput name="silverGrams" label="Silver Weight" adornment="g" description="Total grams owned" />
+                            <NumberInput name="silverPrice" label="Silver Price / Gram" adornment={symbol} description={`Current price in ${currency}`} />
                           </div>
                         </div>
+                      </div>
+                      <div className="flex justify-between mt-8">
+                        <Button type="button" variant="outline" onClick={handleBack} size="lg" data-testid="button-back-2">
+                          <ArrowLeft className="mr-2 w-4 h-4" /> Back
+                        </Button>
+                        <Button type="button" onClick={handleNext} size="lg" data-testid="button-next-2">
+                          Continue <ArrowRight className="ml-2 w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
                   )}
 
-                  {/* STEP 3: INVESTMENTS & BUSINESS */}
                   {currentStep === 3 && (
                     <div className="space-y-6">
                       <div className="border-b pb-4 mb-6">
@@ -460,108 +408,75 @@ export default function CalculatorPage() {
                           Shares, mutual funds, and business inventory.
                         </p>
                       </div>
-
                       <div className="grid gap-6 sm:grid-cols-2">
-                        <NumberInput
-                          name="investments"
-                          label="Stocks / Mutual Funds"
-                          adornment={symbol}
-                          description="Current market value"
-                        />
-                        <NumberInput
-                          name="otherInvestments"
-                          label="Other Investments"
-                          adornment={symbol}
-                          description="Bonds, Zakatable crypto, etc."
-                        />
+                        <NumberInput name="investments" label="Stocks / Mutual Funds" adornment={symbol} description="Current market value" />
+                        <NumberInput name="otherInvestments" label="Other Investments" adornment={symbol} description="Bonds, Zakatable crypto, etc." />
                       </div>
-
                       <div className="mt-8 pt-8 border-t border-border">
                         <div className="flex items-center justify-between bg-primary/5 p-4 rounded-xl border border-primary/20">
                           <div className="space-y-0.5">
                             <Label className="text-lg font-semibold flex items-center gap-2">
-                              <Building2 className="w-5 h-5 text-primary" />I
-                              run a business
+                              <Building2 className="w-5 h-5 text-primary" />I run a business
                             </Label>
-                            <p className="text-sm text-muted-foreground">
-                              Toggle to calculate Zakat on business wealth.
-                            </p>
+                            <p className="text-sm text-muted-foreground">Toggle to calculate Zakat on business wealth.</p>
                           </div>
                           <Switch
                             checked={isBusinessOwner}
-                            onCheckedChange={(val) =>
-                              setValue("isBusinessOwner", val)
-                            }
+                            onCheckedChange={(val) => setValue("isBusinessOwner", val)}
                             className="data-[state=checked]:bg-secondary"
                           />
                         </div>
-
                         <AnimatePresence>
                           {isBusinessOwner && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              className="overflow-hidden mt-6"
-                            >
+                            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden mt-6">
                               <div className="grid gap-6 sm:grid-cols-2 p-5 rounded-xl bg-muted/30 border border-muted">
-                                <NumberInput
-                                  name="businessCash"
-                                  label="Business Cash"
-                                  adornment={symbol}
-                                />
-                                <NumberInput
-                                  name="inventory"
-                                  label="Inventory Value"
-                                  adornment={symbol}
-                                  description="At current selling price"
-                                />
+                                <NumberInput name="businessCash" label="Business Cash" adornment={symbol} />
+                                <NumberInput name="inventory" label="Inventory Value" adornment={symbol} description="At current selling price" />
                                 <div className="sm:col-span-2">
-                                  <NumberInput
-                                    name="receivables"
-                                    label="Expected Receivables"
-                                    adornment={symbol}
-                                    description="Money owed to the business you expect to receive"
-                                  />
+                                  <NumberInput name="receivables" label="Expected Receivables" adornment={symbol} description="Money owed to the business you expect to receive" />
                                 </div>
                               </div>
                             </motion.div>
                           )}
                         </AnimatePresence>
                       </div>
+                      <div className="flex justify-between mt-8">
+                        <Button type="button" variant="outline" onClick={handleBack} size="lg" data-testid="button-back-3">
+                          <ArrowLeft className="mr-2 w-4 h-4" /> Back
+                        </Button>
+                        <Button type="button" onClick={handleNext} size="lg" data-testid="button-next-3">
+                          Continue <ArrowRight className="ml-2 w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
                   )}
 
-                  {/* STEP 4: LIABILITIES */}
-                    {currentStep === 4 && (
-                      <div>
-
-                        <div className="space-y-6">
-                          {/* All your liabilities inputs here */}
-                        </div>
-
-                        {/* Navigation Buttons */}
-                        <div className="flex items-center justify-between mt-10 pt-6 border-t">
-
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="lg"
-                            onClick={handleBack}
-                          >
-                            Back
-                          </Button>
-
-                          <Button type="submit" size="lg">
-                            Calculate Zakat
-                          </Button>
-
-                        </div>
-
+                  {currentStep === 4 && (
+                    <div className="space-y-6">
+                      <div className="border-b pb-4 mb-6">
+                        <h3 className="text-2xl font-serif font-bold text-primary flex items-center gap-2">
+                          <CreditCard className="w-6 h-6" />
+                          Liabilities
+                        </h3>
+                        <p className="text-muted-foreground mt-1">Debts and bills that can be deducted from your zakatable assets.</p>
                       </div>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
+                      <div className="grid gap-6 sm:grid-cols-2">
+                        <NumberInput name="loans" label="Loans to Pay" adornment={symbol} description="Personal loans, mortgages due this year" />
+                        <NumberInput name="creditCard" label="Credit Card Debt" adornment={symbol} />
+                        <NumberInput name="otherLiabilities" label="Other Liabilities" adornment={symbol} description="Unpaid bills, taxes, etc." />
+                      </div>
+                      <div className="flex justify-between mt-8">
+                        <Button type="button" variant="outline" onClick={handleBack} size="lg" data-testid="button-back-4">
+                          <ArrowLeft className="mr-2 w-4 h-4" /> Back
+                        </Button>
+                        <Button type="submit" size="lg" disabled={calculateMutation.isPending} data-testid="button-submit">
+                          {calculateMutation.isPending ? "Calculating..." : "Calculate Zakat"}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </form>
           </CardContent>
         </Card>
